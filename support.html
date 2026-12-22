@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field Scanner: help</title>
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<style>
+  @font-face { font-family: "Atkinson Next"; src: url("atkinson.woff") format("woff"); font-weight: 200 800; font-display: swap; }
+  body { font: 400 1.125rem/1.55 "Atkinson Next", "Atkinson Hyperlegible", Verdana, system-ui, sans-serif; color: #E8E4D8; background: #0E1114; margin: 0; }
+  main { max-width: 42rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  h1 { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.022em; line-height: 1.05; margin: 1.5rem 0 1rem; }
+  h2 { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.012em; margin: 2.2rem 0 .3rem; }
+  a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  a:hover { text-decoration-color: #F2B544; }
+  a:focus-visible { outline: 3px solid #F2B544; outline-offset: 3px; }
+  .home { font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: .6rem; }
+  .home img { width: 2rem; height: 2rem; }
+  .date, .note { color: #9BA5AB; }
+</style>
+</head>
+<body>
+<main>
+<p><a class="home" href="./"><img src="img/icon.svg" alt="" width="64" height="64">Field Scanner</a></p>
+<h1>Field Scanner: help</h1>
+<p class="note">The app is in development and not yet on a store. This page covers what is known so far and
+will grow with the app.</p>
+
+<h2>What you need</h2>
+<ul>
+  <li>An Android phone or tablet, Android 7 or later, whose USB port can host a device (often called OTG).</li>
+  <li>A supported radio. The Airspy R2 and Airspy Mini are being tested first; RTL-SDR dongles and the HackRF
+  One are planned.</li>
+  <li>A cable or adapter from the radio to the phone's port, and an antenna for the band you want.</li>
+</ul>
+
+<h2>Plugging the radio in</h2>
+<p>Plug the radio in. Android asks whether Field Scanner may use it: allow it. If you say no by mistake,
+unplug the radio and plug it in again to be asked once more.</p>
+
+<h2>Nothing happens when I plug the radio in</h2>
+<ul>
+  <li>Check the adapter is an OTG (host) adapter. A plain charging adapter will not work.</li>
+  <li>Some phones turn USB host off to save power. Look for "OTG" in the phone's settings.</li>
+  <li>Try the radio on a computer to rule out the cable.</li>
+</ul>
+
+<h2>The battery drains quickly</h2>
+<p>The radio is powered by the phone, and the app does a lot of arithmetic. Many phones cannot charge while
+the port is used for a radio. A powered USB hub that also charges the phone can help, where the phone
+supports it.</p>
+
+<h2>Can I use an iPhone or iPad?</h2>
+<p>An iPhone, no: Apple gives apps no way to reach a USB radio. An iPad with an M1 chip or later is planned,
+and needs a driver that Apple must approve first. There is no date yet.</p>
+
+<h2>Does it transmit?</h2>
+<p>No. Field Scanner receives only, on every radio.</p>
+
+<h2>Is listening allowed?</h2>
+<p>The rules on receiving radio signals differ from country to country. Following the law where you are is
+your responsibility.</p>
+
+<h2>Contact</h2>
+<p><a href="mailto:offlineready0@gmail.com">offlineready0@gmail.com</a> · <a href="privacy.html">Privacy policy</a></p>
+</main>
+</body>
+</html>

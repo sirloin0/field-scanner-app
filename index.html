@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field Scanner: a spectrum display and scanner from one USB radio</title>
+<meta name="description" content="Field Scanner turns an Android phone or tablet and one USB software radio into a spectrum display and scanner. No laptop, no network, no accounts. In development.">
+<meta property="og:title" content="Field Scanner: plug in a radio, see the air">
+<meta property="og:description" content="One USB software radio and a phone or tablet. The app shows what that radio can do. No laptop, no network, no accounts. In development.">
+<meta property="og:type" content="website">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="atkinson.woff" as="font" type="font/woff" crossorigin>
+<style>
+  @font-face { font-family: "Atkinson Next"; src: url("atkinson.woff") format("woff"); font-weight: 200 800; font-display: swap; }
+  :root {
+    --bg: #0E1114; --panel: #161B20; --line: #2A323A; --ink: #E8E4D8; --soft: #9BA5AB;
+    --amber: #F2B544; --trace: #7CE0A0;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font: 400 1.125rem/1.55 "Atkinson Next", "Atkinson Hyperlegible", Verdana, system-ui, sans-serif; color: var(--ink); background: var(--bg); margin: 0; }
+  .wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.25rem; }
+  a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  a:hover { text-decoration-color: var(--amber); }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 1.1rem; padding-bottom: 1.1rem; }
+  .brand { font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: .6rem; }
+  .brand img { width: 2rem; height: 2rem; }
+  nav { display: flex; gap: 1.3rem; font-size: 1rem; }
+  nav a { text-decoration: none; color: var(--soft); }
+  nav a:hover { color: var(--ink); }
+  @media (max-width: 44rem) { nav .wide { display: none; } }
+
+  .hero { padding-top: 2.5rem; padding-bottom: 1rem; }
+  .status { display: inline-block; font: 600 .8rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--bg); background: var(--amber); padding: .45rem .6rem; border-radius: .2rem; }
+  h1 { font-size: clamp(2.5rem, 7vw, 4.6rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1; margin: 1.2rem 0 1rem; max-width: 14ch; }
+  .lead { font-size: 1.3rem; color: var(--soft); max-width: 36rem; margin: 0 0 1.6rem; }
+  .lead strong { color: var(--ink); font-weight: 600; }
+
+  /* The instrument: a drawn picture of the app's display. */
+  .scope { background: #06080A; border: 1px solid var(--line); border-radius: .5rem; overflow: hidden; margin-top: 1.5rem; }
+  .readout { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; padding: .7rem 1rem; font: 500 .9rem/1.2 var(--mono); color: var(--soft); border-bottom: 1px solid var(--line); }
+  .readout b { color: var(--amber); font-weight: 600; }
+  canvas { display: block; width: 100%; height: clamp(15rem, 42vw, 26rem); }
+  .scope-foot { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .6rem 1rem; font-size: .9rem; color: var(--soft); border-top: 1px solid var(--line); }
+  button.plain { font: inherit; color: var(--ink); background: none; border: 1px solid var(--line); border-radius: .3rem; padding: .25rem .8rem; cursor: pointer; }
+  button.plain:hover { border-color: var(--soft); }
+
+  section { padding: 4.5rem 0 0; }
+  h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.08; margin: 0 0 .8rem; max-width: 22ch; }
+  h3 { font-size: 1.15rem; font-weight: 800; margin: 0 0 .3rem; }
+  .measure { max-width: 40rem; }
+  .soft { color: var(--soft); }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: .5rem; overflow: hidden; margin-top: 2rem; }
+  .grid > div { background: var(--panel); padding: 1.4rem 1.3rem 1.5rem; }
+  @media (max-width: 56rem) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 36rem) { .grid { grid-template-columns: 1fr; } }
+  .grid p { margin: 0; color: var(--soft); font-size: 1rem; }
+  .tag { font: 600 .72rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--trace); display: block; margin-bottom: .8rem; }
+
+  .tablewrap { overflow-x: auto; margin-top: 2rem; border: 1px solid var(--line); border-radius: .5rem; }
+  table { border-collapse: collapse; width: 100%; min-width: 38rem; background: var(--panel); font-size: 1rem; }
+  th, td { text-align: left; padding: .85rem 1rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  th { font: 600 .75rem/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+  td.num { font-family: var(--mono); font-size: .95rem; white-space: nowrap; }
+  .yes { color: var(--trace); } .later { color: var(--amber); } .no { color: var(--soft); }
+
+  .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 2.5rem; }
+  ul.facts { margin: 1rem 0 0; padding: 0; list-style: none; }
+  ul.facts li { padding: .65rem 0; border-top: 1px solid var(--line); }
+
+  .get { margin-top: 4.5rem; padding: 3rem 0 3.5rem; background: var(--panel); border-top: 1px solid var(--line); }
+  footer { padding: 2rem 0 3rem; color: var(--soft); font-size: .95rem; }
+  footer a { margin-right: 1.2rem; }
+</style>
+</head>
+<body>
+
+<header class="wrap bar">
+  <a class="brand" href="./"><img src="img/icon.svg" alt="" width="64" height="64">Field Scanner</a>
+  <nav aria-label="On this page">
+    <a class="wide" href="#does">What it does</a>
+    <a class="wide" href="#radios">Radios</a>
+    <a class="wide" href="#devices">Devices</a>
+    <a class="wide" href="#privacy">Privacy</a>
+    <a href="support.html">Help</a>
+  </nav>
+</header>
+
+<main id="top">
+<div class="wrap hero">
+  <span class="status">In development</span>
+  <h1>Plug in a radio. See the air.</h1>
+  <p class="lead"><strong>Field Scanner</strong> turns a phone or tablet and one USB software radio into a spectrum display and scanner. No laptop, no network, no account.</p>
+
+  <div class="scope">
+    <div class="readout" aria-hidden="true">
+      <span>CENTRE <b>162.4750 MHz</b></span><span>SPAN <b>2.50 MHz</b></span><span>RADIO <b>AIRSPY</b></span>
+    </div>
+    <canvas id="scope" width="1200" height="460" role="img" aria-label="A drawn example of the app's display: a spectrum line above a scrolling waterfall, with several signals as bright columns."></canvas>
+    <div class="scope-foot">
+      <span>A drawing of the display, made on this page. Not a recording.</span>
+      <button type="button" class="plain" id="pause" aria-pressed="false">Pause</button>
+    </div>
+  </div>
+</div>
+
+<section id="does" aria-labelledby="does-h">
+  <div class="wrap">
+    <h2 id="does-h">The radio you plug in decides what the app can do</h2>
+    <p class="measure soft">The app asks the radio what it covers and builds its screens from the answer. A wider radio shows a wider view. A radio that reaches shortwave gets the shortwave bands. Nothing is offered that your radio cannot do.</p>
+    <div class="grid">
+      <div><span class="tag">Being tested now</span><h3>Spectrum and waterfall</h3><p>A live picture of the band around the frequency you tune, straight from the radio.</p></div>
+      <div><span class="tag">Planned, first release</span><h3>Listen</h3><p>Narrow FM, AM and broadcast FM, with squelch. Weather radio, airband, marine, rail, GMRS and the VHF and UHF amateur bands as ready-made channel lists.</p></div>
+      <div><span class="tag">Planned, first release</span><h3>Scan</h3><p>Step through a band and stop where someone is talking. Priority channels, lock-outs and your own channel banks.</p></div>
+      <div><span class="tag">Planned, first release</span><h3>Survey</h3><p>Sweep a wide range, hold the peaks, list the strongest signals and tap one to tune it. A large signal meter for finding where a signal comes from.</p></div>
+      <div><span class="tag">Planned, first release</span><h3>Field notebook</h3><p>Notes, recorded clips and a log of what was heard and where, kept on the device and exported as a file when you choose.</p></div>
+      <div><span class="tag">Later</span><h3>Data decoders</h3><p>APRS, weather alerts, pagers, AIS and Morse, each as it is written and tested.</p></div>
+    </div>
+    <p class="measure soft" style="margin-top:1.5rem">Field Scanner receives only. It does not transmit, on any radio.</p>
+  </div>
+</section>
+
+<section id="radios" aria-labelledby="radios-h">
+  <div class="wrap">
+    <h2 id="radios-h">Radios</h2>
+    <p class="measure soft">One radio at a time, on a USB cable. Ranges are the makers' published figures; the app reads the real limits from the radio where it can.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th scope="col">Radio</th><th scope="col">Covers</th><th scope="col">Widest view</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          <tr><td>Airspy R2, Airspy Mini</td><td class="num">24 to 1800 MHz</td><td class="num">10 MHz / 6 MHz</td><td class="yes">Being tested</td></tr>
+          <tr><td>RTL-SDR dongles</td><td class="num">about 24 to 1766 MHz</td><td class="num">about 2.4 MHz</td><td class="later">Planned</td></tr>
+          <tr><td>HackRF One</td><td class="num">1 MHz to 6 GHz</td><td class="num">20 MHz</td><td class="later">Planned, receive only</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="devices" aria-labelledby="devices-h">
+  <div class="wrap">
+    <h2 id="devices-h">Phones and tablets</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th scope="col">Device</th><th scope="col">Works</th><th scope="col">What to know</th></tr></thead>
+        <tbody>
+          <tr><td>Android phone or tablet</td><td class="yes">Yes, first</td><td>Android 7 or later with a USB port that can host a device (OTG). The radio runs from the phone's battery.</td></tr>
+          <tr><td>iPad with an M1 chip or later</td><td class="later">Planned</td><td>Needs a driver that Apple must approve for each make of radio. No date yet.</td></tr>
+          <tr><td>iPhone, older iPads</td><td class="no">No</td><td>Apple gives apps on these devices no way to reach a USB radio. This is not something the app can work around.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="privacy" aria-labelledby="privacy-h">
+  <div class="wrap split">
+    <div>
+      <h2 id="privacy-h">It talks to the radio and to nothing else</h2>
+      <p class="soft">The Android app does not ask for internet access at all, so it has no way to send anything anywhere. What you hear, record and write down stays on your device.</p>
+      <p><a href="privacy.html">Read the privacy policy</a></p>
+    </div>
+    <ul class="facts">
+      <li>No accounts and no sign-in</li>
+      <li>No ads, no analytics, no tracking</li>
+      <li>Works with no network at all</li>
+      <li>Paid once. No subscription</li>
+    </ul>
+  </div>
+</section>
+
+<div class="get" id="get">
+  <div class="wrap">
+    <h2>Not on the stores yet</h2>
+    <p class="measure soft">Field Scanner is being built and tested. This page will carry the store links when there is something to install. Until then, questions are welcome at <a href="mailto:offlineready0@gmail.com">offlineready0@gmail.com</a>.</p>
+  </div>
+</div>
+</main>
+
+<footer class="wrap">
+  <a href="support.html">Help</a><a href="privacy.html">Privacy policy</a><a href="font-licence.txt">Font licence</a>
+  <p>Made by Nicholas. Airspy, RTL-SDR and HackRF are names of their makers' products; Field Scanner is not affiliated with them.</p>
+</footer>
+
+<script>
+// The hero picture: a made-up band drawn the way the app draws a real one. No data comes from anywhere.
+(function () {
+  var c = document.getElementById('scope'), g = c.getContext('2d');
+  var W = c.width, H = c.height, top = Math.round(H * 0.36), rows = H - top;
+  var fall = document.createElement('canvas'); fall.width = W; fall.height = rows;
+  var fg = fall.getContext('2d'); fg.fillStyle = '#000'; fg.fillRect(0, 0, W, rows);
+  var row = fg.createImageData(W, 1);
+  // position 0..1, width in pixels, strength, and how the signal comes and goes
+  var sigs = [
+    { x: 0.14, w: 3, a: 0.55, on: function (t) { return Math.sin(t / 5.1) > 0.2; } },
+    { x: 0.31, w: 14, a: 0.80, on: function () { return true; } },
+    { x: 0.50, w: 5, a: 0.95, on: function (t) { return (t % 9) < 5.5; } },
+    { x: 0.66, w: 2, a: 0.45, on: function (t) { return Math.floor(t * 3) % 2 === 0 && (t % 14) < 3; } },
+    { x: 0.83, w: 9, a: 0.70, on: function (t) { return Math.sin(t / 3.3 + 1) > -0.3; } }
+  ];
+  var stops = [[0, 0, 0], [10, 20, 120], [0, 170, 200], [250, 220, 60], [255, 255, 255]];
+  function heat(v) {
+    var p = Math.max(0, Math.min(1, v)) * (stops.length - 1), i = Math.min(Math.floor(p), stops.length - 2), f = p - i;
+    return [stops[i][0] + (stops[i + 1][0] - stops[i][0]) * f, stops[i][1] + (stops[i + 1][1] - stops[i][1]) * f, stops[i][2] + (stops[i + 1][2] - stops[i][2]) * f];
+  }
+  var line = new Float32Array(W), t = 0;
+  function step() {
+    t += 0.06;
+    for (var x = 0; x < W; x++) {
+      var v = 0.10 + Math.random() * 0.07;
+      for (var s = 0; s < sigs.length; s++) {
+        if (!sigs[s].on(t)) continue;
+        var d = (x - sigs[s].x * W) / sigs[s].w;
+        v += sigs[s].a * Math.exp(-d * d) * (0.85 + Math.random() * 0.15);
+      }
+      line[x] = line[x] * 0.6 + v * 0.4;
+      var col = heat(v), o = x * 4;
+      row.data[o] = col[0]; row.data[o + 1] = col[1]; row.data[o + 2] = col[2]; row.data[o + 3] = 255;
+    }
+    fg.drawImage(fall, 0, 1); fg.putImageData(row, 0, 0);
+  }
+  function draw() {
+    g.fillStyle = '#06080A'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(255,255,255,.10)'; g.lineWidth = 1;
+    for (var k = 1; k < 5; k++) { var y = Math.round(top * k / 5) + 0.5; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    g.strokeStyle = '#7CE0A0'; g.lineWidth = 2; g.beginPath();
+    for (var x = 0; x < W; x++) { var yy = top - 6 - Math.min(1, line[x]) * (top - 16); if (x) g.lineTo(x, yy); else g.moveTo(x, yy); }
+    g.stroke();
+    g.drawImage(fall, 0, top);
+    g.strokeStyle = 'rgba(242,181,68,.75)'; g.lineWidth = 2; g.beginPath(); g.moveTo(W / 2, 0); g.lineTo(W / 2, H); g.stroke();
+  }
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)'), paused = false, timer = null;
+  var btn = document.getElementById('pause');
+  function run() {
+    if (timer) { clearInterval(timer); timer = null; }
+    if (!paused && !still.matches) timer = setInterval(function () { step(); draw(); }, 50);
+    btn.textContent = (paused || still.matches) ? 'Play' : 'Pause';
+    btn.setAttribute('aria-pressed', String(paused || still.matches));
+  }
+  for (var i = 0; i < rows; i++) step();   // a full picture to start with, also for people who asked for no motion
+  draw();
+  btn.addEventListener('click', function () {
+    if (still.matches && !timer) { paused = false; timer = setInterval(function () { step(); draw(); }, 50); btn.textContent = 'Pause'; btn.setAttribute('aria-pressed', 'false'); return; }
+    paused = !paused; run();
+  });
+  if (still.addEventListener) still.addEventListener('change', run);
+  run();
+})();
+</script>
+</body>
+</html>

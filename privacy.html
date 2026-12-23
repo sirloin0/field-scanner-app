@@ -27,12 +27,24 @@
 com.familyhome.fieldscanner). The app is in development and not yet on a store; this policy describes it as
 it is built, and will be updated here before any release that changes it.</p>
 
-<p><strong>The short version:</strong> the app talks to the radio you plug in and to nothing else. It collects
-nothing, sends nothing, and the developer cannot see anything you do with it.</p>
+<p><strong>The short version:</strong> the app talks to the radio you plug in, and goes online only when you
+ask it to download a map. It collects nothing, sends nothing about you, and the developer cannot see anything
+you do with it.</p>
 
-<h2>No internet access</h2>
-<p>The Android app does not ask for the internet permission. It cannot open a network connection, so it has
-no way to send what you receive, record or write down to the developer or to anyone.</p>
+<h2>Internet: only for a map you download</h2>
+<p>The Android app asks for the internet permission for one thing: downloading an offline map when you press
+"Download a map". Nothing else in the app opens a network connection, and nothing you receive, record or
+write down is ever sent to the developer or to anyone.</p>
+<p>When you download a map, the app asks a map server for the pieces of map that cover the area you chose:</p>
+<ul>
+  <li><strong>USGS maps</strong> come from the U.S. Geological Survey's National Map
+  (basemap.nationalmap.gov). The requests show the area you chose, which is around where you are, and, as
+  any web request does, your device's internet address. The USGS's own privacy policy applies to them.</li>
+  <li><strong>A map from a web address</strong> comes from the address you type; that server sees the request
+  and your internet address.</li>
+</ul>
+<p>The app sends no account, no device identifier and nothing else with these requests. The developer runs
+no server and receives nothing.</p>
 
 <h2>What stays on your device</h2>
 <ul>

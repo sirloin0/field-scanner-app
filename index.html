@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Field Scanner: a spectrum display and scanner from one USB radio</title>
-<meta name="description" content="Field Scanner turns an Android phone or tablet and one USB software radio into a spectrum display and scanner. No laptop, no network, no accounts. In development.">
+<meta name="description" content="Field Scanner turns an Android phone or tablet and one USB software radio into a spectrum display and scanner. No laptop, no accounts; it goes online only for a map you choose to download. In development.">
 <meta property="og:title" content="Field Scanner: plug in a radio, see the air">
-<meta property="og:description" content="One USB software radio and a phone or tablet. The app shows what that radio can do. No laptop, no network, no accounts. In development.">
+<meta property="og:description" content="One USB software radio and a phone or tablet. The app shows what that radio can do. No laptop, no accounts; online only for a map you choose to download. In development.">
 <meta property="og:type" content="website">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="preload" href="atkinson.woff" as="font" type="font/woff" crossorigin>
@@ -95,7 +95,7 @@
 <div class="wrap hero">
   <span class="status">In development</span>
   <h1>Plug in a radio. See the air.</h1>
-  <p class="lead"><strong>Field Scanner</strong> turns a phone or tablet and one USB software radio into a spectrum display and scanner. No laptop, no network, no account.</p>
+  <p class="lead"><strong>Field Scanner</strong> turns a phone or tablet and one USB software radio into a spectrum display and scanner. No laptop, no account, and no network needed.</p>
 
   <div class="scope">
     <div class="readout" aria-hidden="true">
@@ -114,14 +114,15 @@
     <h2 id="does-h">The radio you plug in decides what the app can do</h2>
     <p class="measure soft">The app asks the radio what it covers and builds its screens from the answer. A wider radio shows a wider view. A radio that reaches shortwave gets the shortwave bands. Nothing is offered that your radio cannot do.</p>
     <div class="grid">
-      <div><span class="tag">Being tested now</span><h3>Spectrum and waterfall</h3><p>A live picture of the band around the frequency you tune, straight from the radio.</p></div>
-      <div><span class="tag">Planned, first release</span><h3>Listen</h3><p>Narrow FM, AM and broadcast FM, with squelch. Weather radio, airband, marine, rail, GMRS and the VHF and UHF amateur bands as ready-made channel lists.</p></div>
-      <div><span class="tag">Planned, first release</span><h3>Scan</h3><p>Step through a band and stop where someone is talking. Priority channels, lock-outs and your own channel banks.</p></div>
-      <div><span class="tag">Planned, first release</span><h3>Survey</h3><p>Sweep a wide range, hold the peaks, list the strongest signals and tap one to tune it. A large signal meter for finding where a signal comes from.</p></div>
-      <div><span class="tag">Planned, first release</span><h3>Field notebook</h3><p>Notes, recorded clips and a log of what was heard and where, kept on the device and exported as a file when you choose.</p></div>
-      <div><span class="tag">Later</span><h3>Data decoders</h3><p>APRS, weather alerts, pagers, AIS and Morse, each as it is written and tested.</p></div>
+      <div><span class="tag">Built</span><h3>Spectrum and waterfall</h3><p>A live picture of the band around the frequency you tune, straight from the radio.</p></div>
+      <div><span class="tag">Built</span><h3>Listen</h3><p>Narrow FM, AM, USB, LSB and CW, and broadcast FM in stereo with the station's name and text (RDS). Squelch. Weather radio, airband, marine, rail, GMRS and the VHF and UHF amateur bands as ready-made channel lists.</p></div>
+      <div><span class="tag">Built</span><h3>Scan</h3><p>Step through a band and stop where someone is talking. Priority channels, lock-outs and your own channel banks.</p></div>
+      <div><span class="tag">Built</span><h3>Survey</h3><p>Sweep a wide range, hold the peaks, list the strongest signals and tap one to tune it. A large signal meter for finding where a signal comes from.</p></div>
+      <div><span class="tag">Built</span><h3>Field notebook</h3><p>Notes, recorded clips and a log of what was heard and where, kept on the device and exported as a file when you choose.</p></div>
+      <div><span class="tag">Built: three. Later: more</span><h3>Data decoders</h3><p>APRS packets and weather-alert headers (SAME: the event, the areas, how long, the station) on any narrow FM channel, and Morse in CW or on FM audio, each read as text and kept in the log. Pagers and AIS come later.</p></div>
     </div>
-    <p class="measure soft" style="margin-top:1.5rem">Field Scanner receives only. It does not transmit, on any radio.</p>
+    <p class="measure soft" style="margin-top:1.5rem">"Built" means written and running on a simulated radio: a made-up band inside the test build. None of it has been tried on a real radio yet. That trial, on an Airspy, comes next, and this page will say what it finds.</p>
+    <p class="measure soft">Field Scanner receives only. It does not transmit, on any radio.</p>
   </div>
 </section>
 
@@ -133,9 +134,9 @@
       <table>
         <thead><tr><th scope="col">Radio</th><th scope="col">Covers</th><th scope="col">Widest view</th><th scope="col">Status</th></tr></thead>
         <tbody>
-          <tr><td>Airspy R2, Airspy Mini</td><td class="num">24 to 1800 MHz</td><td class="num">10 MHz / 6 MHz</td><td class="yes">Being tested</td></tr>
-          <tr><td>RTL-SDR dongles</td><td class="num">about 24 to 1766 MHz</td><td class="num">about 2.4 MHz</td><td class="later">Planned</td></tr>
-          <tr><td>HackRF One</td><td class="num">1 MHz to 6 GHz</td><td class="num">20 MHz</td><td class="later">Planned, receive only</td></tr>
+          <tr><td>Airspy R2, Airspy Mini</td><td class="num">24 to 1800 MHz</td><td class="num">10 MHz / 6 MHz</td><td class="later">Built, runs on a simulated radio. Real-radio trial next</td></tr>
+          <tr><td>RTL-SDR dongles</td><td class="num">about 24 to 1766 MHz</td><td class="num">about 2.4 MHz</td><td class="later">Planned, not supported yet</td></tr>
+          <tr><td>HackRF One</td><td class="num">1 MHz to 6 GHz</td><td class="num">20 MHz</td><td class="later">Planned (receive only), not supported yet</td></tr>
         </tbody>
       </table>
     </div>
@@ -177,7 +178,7 @@
 <div class="get" id="get">
   <div class="wrap">
     <h2>Not on the stores yet</h2>
-    <p class="measure soft">Field Scanner is being built and tested. This page will carry the store links when there is something to install. Until then, questions are welcome at <a href="mailto:offlineready0@gmail.com">offlineready0@gmail.com</a>.</p>
+    <p class="measure soft">Field Scanner is in development: it is built and runs on a simulated radio, and the trial on a real radio comes next. This page will carry the store links when there is something to install. Until then, questions are welcome at <a href="mailto:offlineready0@gmail.com">offlineready0@gmail.com</a>.</p>
   </div>
 </div>
 </main>
